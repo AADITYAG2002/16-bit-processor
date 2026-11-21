@@ -1,8 +1,9 @@
-MOV SP, 0xF;
-MOV R3, 0xCAFE
+MOV SP, 0xF
 
-PUSH R3
-POP R2
+MOV PC, 0x06
+
+NOP
+NOP
 
 HLT
 

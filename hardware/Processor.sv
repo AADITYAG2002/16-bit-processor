@@ -14,7 +14,8 @@ module Processor #(
 
     ////////////////////////  Declaration & Inittialization  ///////////////////////////////
     // Registers & flags
-    reg [DATA_WIDTH - 1 : 0] MAR, MDR, CIR, IR, PC, R1_Acc;
+    reg [DATA_WIDTH - 1 : 0] MAR, MDR, CIR, IR;
+    wire [DATA_WIDTH - 1 : 0] PC, R1_Acc;
     reg [7 : 0] Flags;
 
 
@@ -88,7 +89,10 @@ module Processor #(
         .data_write(internal_databus),
         .addr_read (Reg_Read_Addr),
         .addr_write(Reg_Write_Addr),
-        .R1_Acc    (R1_Acc)
+        .R1_Acc    (R1_Acc),
+        .Halt      (Halt),
+        .Next_PC   (next_pc),
+        .R15_PC    (PC)
     );
 
     // ALU
@@ -157,11 +161,6 @@ module Processor #(
             2:       next_pc = PC_Jump ? IR : PC;
             default: next_pc = PC + {ADDR_WIDTH{1'b0}};
         endcase
-    end
-
-    always_ff @(posedge clk) begin
-        if (!reset_n) PC <= {ADDR_WIDTH{1'b0}};
-        else if (!Halt) PC <= next_pc;
     end
 
     //////////////////////////////////////////////////////////////////////

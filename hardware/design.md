@@ -57,9 +57,8 @@
                             JNC addr            111. ..11 .... ....     addr             PC <- addr if CF == 0
                             JC  addr            111. .1.. .... ....     addr             PC <- addr if CF != 0
 
-                            CALL addr           1111 .... .... ....     addr             [--SP] <- PC
-                                                                                         PC <- addr
-                            RET                 11.1 ...1 .... ....                      PC <- [SP++]
+                            CALL addr           1111 .... 1110 1111     addr             [--SP] <- PC; PC <- addr
+                            RET                 11.1 ...1 1111 1110                      PC <- [SP++]
 
 ## Register Encoding |  ALU Encoding
 -----------------------------------------------------------------------------------------------------
