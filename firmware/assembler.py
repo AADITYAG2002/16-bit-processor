@@ -16,6 +16,7 @@ OPCODES = {
     "SUB": (0b10, 0b00001),
     "MUL": (0b10, 0b00010),
     "DIV": (0b10, 0b00011),
+    "MOD": (0b10, 0b00100),
     "AND": (0b10, 0b10000),
     "OR": (0b10, 0b10001),
     "XOR": (0b10, 0b10010),
@@ -178,6 +179,14 @@ class AssemblyParser:
                     dest_reg = REGISTERS.get("SP")
 
                 if match[1].upper() == "POP":
+                    src_reg = REGISTERS.get("SP")
+
+                if match[1].upper() == "CALL":
+                    dest_reg = REGISTERS.get("SP")
+                    src_reg = REGISTERS.get("PC")
+
+                if match[1].upper() == "RET":
+                    dest_reg = REGISTERS.get("PC")
                     src_reg = REGISTERS.get("SP")
 
                 hex_val = (

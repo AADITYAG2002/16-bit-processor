@@ -23,42 +23,43 @@
     S : Source Register
 
 
-    Category               ISA                    Opcode                               Description               
+    Category                ISA                    Opcode                               Description               
 
     I/O                     NOP                 .... .... .... ....                     Do nothing for 1 Clk Cycle
                             HLT                 ...1 1111 .... ....                     Stop Execution
 
 
-    Data Transfer           MOV Rd, Rs / Immd   .1I. ...1 DDDD SSSS     data             Rd <- Rs / data
-                            LDA Rd, Rs / Immd   .1I. ..1. DDDD SSSS     addr             Rd <- [Rs / addr]
-                            STA Rd / Immd, Rs   .1I. ..11 DDDD SSSS     addr             [Rd / addr] <- Rs
-                            PUSH Rs             .1.. .1.. 111. SSSS                      [--SP] <- Rs
-                            POP Rd              .1.. .1.1 DDDD 111.                      Rd <- [SP++]
+    Data Transfer           MOV Rd, Rs / Immd   .1I. ...1 DDDD SSSS     data            Rd <- Rs / data
+                            LDA Rd, Rs / Immd   .1I. ..1. DDDD SSSS     addr            Rd <- [Rs / addr]
+                            STA Rd / Immd, Rs   .1I. ..11 DDDD SSSS     addr            [Rd / addr] <- Rs
+                            PUSH Rs             .1.. .1.. 111. SSSS                     [--SP] <- Rs
+                            POP Rd              .1.. .1.1 DDDD 111.                     Rd <- [SP++]
 
 
-    Arithmetic & Logic      ADD Rs / Immd       1.I. .... ...1 SSSS     data             A <- A + Rs / data
-                            SUB Rs / Immd       1.I. ...1 ...1 SSSS     data             A <- A + Rs / data
-                            MUL Rs / Immd       1.I. ..1. ...1 SSSS     data             A, B <- A * Rs / data
-                            DIV Rs / Immd       1.I. ..11 ...1 SSSS     data             A, B <- A / Rs / data
+    Arithmetic & Logic      ADD Rs / Immd       1.I. .... ...1 SSSS     data            A <- A + Rs / data
+                            SUB Rs / Immd       1.I. ...1 ...1 SSSS     data            A <- A + Rs / data
+                            MUL Rs / Immd       1.I. ..1. ...1 SSSS     data            A <- A * Rs / data
+                            DIV Rs / Immd       1.I. ..11 ...1 SSSS     data            A <- A / Rs / data
+                            MOD Rs / Immd       1.I. .1.. ...1 SSSS     data            A <- A % Rs / data
 
-                            AND Rs / Immd       1.I1 .... ...1 SSSS     data             A <- A & Rs / data
-                            OR  Rs / Immd       1.I1 ...1 ...1 SSSS     data             A <- A | Rs / data
-                            XOR Rs / Immd       1.I1 ..1. ...1 SSSS     data             A <- A ^ Rs / data
-                            NOT                 1..1 ..11 ...1 ....                      A <- A
-                            RRS                 1..1 .1.. ...1 ....                      A <- A >> 1
-                            RRC                 1..1 .1.1 ...1 ....                      CF, A <- A >> 1
-                            LLS                 1..1 .11. ...1 ....                      A <- A << 1
-                            LLC                 1..1 .111 ...1 ....                      CF, A <- A << 1
+                            AND Rs / Immd       1.I1 .... ...1 SSSS     data            A <- A & Rs / data
+                            OR  Rs / Immd       1.I1 ...1 ...1 SSSS     data            A <- A | Rs / data
+                            XOR Rs / Immd       1.I1 ..1. ...1 SSSS     data            A <- A ^ Rs / data
+                            NOT                 1..1 ..11 ...1 ....                     A <- A
+                            RRS                 1..1 .1.. ...1 ....                     A <- A >> 1
+                            RRC                 1..1 .1.1 ...1 ....                     CF, A <- A >> 1
+                            LLS                 1..1 .11. ...1 ....                     A <- A << 1
+                            LLC                 1..1 .111 ...1 ....                     CF, A <- A << 1
 
 
-    Jump                    JMP addr            111. .... .... ....     addr             PC <- addr
-                            JNZ addr            111. ...1 .... ....     addr             PC <- addr if ZF == 0
-                            JZ  addr            111. ..1. .... ....     addr             PC <- addr if ZF != 0
-                            JNC addr            111. ..11 .... ....     addr             PC <- addr if CF == 0
-                            JC  addr            111. .1.. .... ....     addr             PC <- addr if CF != 0
+    Jump                    JMP addr            111. .... .... ....     addr            PC <- addr
+                            JNZ addr            111. ...1 .... ....     addr            PC <- addr if ZF == 0
+                            JZ  addr            111. ..1. .... ....     addr            PC <- addr if ZF != 0
+                            JNC addr            111. ..11 .... ....     addr            PC <- addr if CF == 0
+                            JC  addr            111. .1.. .... ....     addr            PC <- addr if CF != 0
 
-                            CALL addr           1111 .... 1110 1111     addr             [--SP] <- PC; PC <- addr
-                            RET                 11.1 ...1 1111 1110                      PC <- [SP++]
+                            CALL addr           1111 .... 111. 1111     addr            [--SP] <- PC; PC <- addr
+                            RET                 11.1 ...1 1111 111.                     PC <- [SP++]
 
 ## Register Encoding |  ALU Encoding
 -----------------------------------------------------------------------------------------------------

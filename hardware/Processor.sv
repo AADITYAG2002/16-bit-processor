@@ -8,6 +8,7 @@ module Processor #(
     inout  logic [DATA_WIDTH - 1 : 0] data,
     output bit                        read_mem,
     output bit                        write_mem,
+    output bit                        Halt,
     input  bit                        reset_n,
     input  logic                      clk
 );
@@ -21,7 +22,6 @@ module Processor #(
 
 
     // control signals
-    logic Halt;
     logic Reg_Write, Reg_Read;
     logic [3 : 0] Reg_Read_Addr, Reg_Write_Addr;
     logic

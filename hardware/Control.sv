@@ -42,7 +42,6 @@ module ROM (
         /* 13 */ `ROM_DATA_SIZE'b0_0_0_0_0_0_0_0_0_0_0_0_0_010_0_0,  // Jump
         /* 14 */ `ROM_DATA_SIZE'b0_0_0_0_0_0_0_0_0_0_0_0_0_000_1_0,  // ALU_in_B = 1
 
-
         // END / RESET
         /* 15 */ `ROM_DATA_SIZE'b0_0_0_0_0_0_0_0_0_0_0_0_0_000_0_0  // Nothing
     };
@@ -111,28 +110,55 @@ module Control #(
             PC_Sel, ALU_in_B_Sel, ALU_Out_Write} = CTRL;
 
     always_comb begin
+        // Store value
         if ((state == 4) && (mode == `DATA_MODE) && (opcode == `STA)) begin
             Reg_Read_Addr  = dest_reg;
             Reg_Write_Addr = `R0_REG;
+            // Push onto stack
         end else if (((state == 4) || (state == 7))
             && (mode == `DATA_MODE) && (opcode == `PUSH)) begin
             Reg_Read_Addr  = dest_reg;
             Reg_Write_Addr = `R1_REG;
-        end else if (((state == 9)) && (mode == `DATA_MODE) && (opcode == `POP)) begin
+            // Pop from Stack
+        end else if ((state == 9) && (mode == `DATA_MODE) && (opcode == `POP)) begin
             Reg_Read_Addr  = src_reg;
             Reg_Write_Addr = `R1_REG;
-        end else if (((state == 11)) && (mode == `DATA_MODE) && (opcode == `POP)) begin
+        end else if ((state == 11) && (mode == `DATA_MODE) && (opcode == `POP)) begin
             Reg_Read_Addr  = `R1_REG;
             Reg_Write_Addr = src_reg;
+            // Call : push PC onto stack
+        end else if (((state == 4) || (state == 7))
+            && (mode == `JUMP_MODE) && (opcode == `CALL)) begin
+            Reg_Read_Addr  = dest_reg;
+            Reg_Write_Addr = `R1_REG;
+        end else if ((state == 14) && (mode == `JUMP_MODE) && (opcode == `CALL)) begin
+            Reg_Read_Addr  = dest_reg;
+            Reg_Write_Addr = src_reg;
+            // Return : pop stack onto PC
+        end else if ((state == 9) && (mode == `JUMP_MODE) && (opcode == `RET)) begin
+            Reg_Read_Addr  = src_reg;
+            Reg_Write_Addr = `R1_REG;
+        end else if ((state == 11) && (mode == `JUMP_MODE) && (opcode == `RET)) begin
+            Reg_Read_Addr  = `R1_REG;
+            Reg_Write_Addr = src_reg;
+            // Default
         end else begin
             Reg_Read_Addr  = src_reg;
             Reg_Write_Addr = dest_reg;
         end
     end
 
-    assign ALU_Op_Sel = ((mode == `DATA_MODE) && (opcode == `PUSH)) ?
-        `SUB
-        : (((mode == `DATA_MODE) && (opcode == `POP)) ?
+    assign ALU_Op_Sel = (
+                ((mode == `DATA_MODE) && (opcode == `PUSH))
+                ||
+                ((mode == `JUMP_MODE) && (opcode == `CALL))
+            ) ?
+        `SUB : (
+            (
+                ((mode == `DATA_MODE) && (opcode == `POP))
+                ||
+                ((mode == `JUMP_MODE) && (opcode == `RET))
+            ) ?
         `ADD
         : opcode);
 
@@ -140,6 +166,8 @@ module Control #(
                             && (
                                 (
                                     ((mode == `DATA_MODE) && ((opcode == `PUSH) || (opcode == `POP)))
+                                    ||
+                                    ((mode == `JUMP_MODE) && ((opcode == `CALL) || (opcode == `RET)))
                                     ||
                                     (mode == `ALU_MODE)
                                 )
@@ -239,8 +267,22 @@ module Control #(
                             next_state = (immd == 1'b1) ? 5 : 8;
                         end
                         `JUMP_MODE: begin
-                            rom_addr   = 0;
-                            next_state = 5;
+                            case (opcode)
+                                `JUMP, `JUMP_NZ, `JUMP_Z, `JUMP_NC, `JUMP_C: begin
+                                    rom_addr   = 0;
+                                    next_state = 5;
+                                end
+                                `CALL: begin
+                                    rom_addr   = 9;
+                                    next_state = 5;
+                                end
+                                `RET: begin
+                                    rom_addr   = 11;
+                                    next_state = 5;
+                                end
+                                default: begin
+                                end
+                            endcase
                         end
                         default: begin
                             rom_addr   = `ROM_NOTHING;
@@ -283,8 +325,22 @@ module Control #(
                             next_state = 6;
                         end
                         `JUMP_MODE: begin
-                            rom_addr   = 1;
-                            next_state = 6;
+                            case (opcode)
+                                `JUMP, `JUMP_NZ, `JUMP_Z, `JUMP_NC, `JUMP_C: begin
+                                    rom_addr   = 1;
+                                    next_state = 6;
+                                end
+                                `CALL: begin
+                                    rom_addr   = 14;
+                                    next_state = 6;
+                                end
+                                `RET: begin
+                                    rom_addr   = 4;
+                                    next_state = 6;
+                                end
+                                default: begin
+                                end
+                            endcase
                         end
                         default: begin
                         end
@@ -323,8 +379,22 @@ module Control #(
                             next_state = 7;
                         end
                         `JUMP_MODE: begin
-                            rom_addr   = 2;
-                            next_state = 7;
+                            case (opcode)
+                                `JUMP, `JUMP_NZ, `JUMP_Z, `JUMP_NC, `JUMP_C: begin
+                                    rom_addr   = 2;
+                                    next_state = 7;
+                                end
+                                `CALL: begin
+                                    rom_addr   = 12;
+                                    next_state = 7;
+                                end
+                                `RET: begin
+                                    rom_addr   = 1;
+                                    next_state = 7;
+                                end
+                                default: begin
+                                end
+                            endcase
                         end
                         default: begin
                         end
@@ -363,8 +433,22 @@ module Control #(
                             next_state = 8;
                         end
                         `JUMP_MODE: begin
-                            rom_addr   = 5;
-                            next_state = 8;
+                            case (opcode)
+                                `JUMP, `JUMP_NZ, `JUMP_Z, `JUMP_NC, `JUMP_C: begin
+                                    rom_addr   = 5;
+                                    next_state = 8;
+                                end
+                                `CALL: begin
+                                    rom_addr   = 11;
+                                    next_state = 8;
+                                end
+                                `RET: begin
+                                    rom_addr   = 2;
+                                    next_state = 8;
+                                end
+                                default: begin
+                                end
+                            endcase
                         end
                         default: begin
                         end
@@ -399,8 +483,22 @@ module Control #(
                             next_state = `STATE_END;
                         end
                         `JUMP_MODE: begin
-                            rom_addr   = 13;
-                            next_state = `STATE_END;
+                            case (opcode)
+                                `JUMP, `JUMP_NZ, `JUMP_Z, `JUMP_NC, `JUMP_C: begin
+                                    rom_addr   = 13;
+                                    next_state = `STATE_END;
+                                end
+                                `CALL: begin
+                                    rom_addr   = 4;
+                                    next_state = 9;
+                                end
+                                `RET: begin
+                                    rom_addr   = 6;
+                                    next_state = 9;
+                                end
+                                default: begin
+                                end
+                            endcase
                         end
                         default: begin
                         end
@@ -423,6 +521,20 @@ module Control #(
                                     next_state = 10;
                                 end
                                 `POP: begin
+                                    rom_addr   = 9;
+                                    next_state = 10;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 7;
+                                    next_state = 10;
+                                end
+                                `RET: begin
                                     rom_addr   = 9;
                                     next_state = 10;
                                 end
@@ -458,6 +570,20 @@ module Control #(
                                 end
                             endcase
                         end
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 8;
+                                    next_state = 11;
+                                end
+                                `RET: begin
+                                    rom_addr   = 14;
+                                    next_state = 11;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
                         default: begin
                         end
                     endcase
@@ -474,6 +600,80 @@ module Control #(
                                     rom_addr   = 12;
                                     next_state = `STATE_END;
                                 end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 0;
+                                    next_state = 12;
+                                end
+                                `RET: begin
+                                    rom_addr   = 12;
+                                    next_state = `STATE_END;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        default: begin
+                        end
+                    endcase
+                end
+                12: begin
+                    case (mode)
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 1;
+                                    next_state = 13;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        default: begin
+                        end
+                    endcase
+                end
+                13: begin
+                    case (mode)
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 2;
+                                    next_state = 14;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        default: begin
+                        end
+                    endcase
+                end
+                14: begin
+                    case (mode)
+                        `JUMP_MODE: begin
+                            case (opcode)
+                                `CALL: begin
+                                    rom_addr   = 6;
+                                    next_state = `STATE_END;
+                                end
+                                default: begin
+                                end
+                            endcase
+                        end
+                        default: begin
+                        end
+                    endcase
+                end
+                15: begin
+                    case (mode)
+                        `JUMP_MODE: begin
+                            case (opcode)
                                 default: begin
                                 end
                             endcase

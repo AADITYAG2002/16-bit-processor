@@ -1,4 +1,5 @@
 ../Alu.sv
+../Top.sv
 ../Control.sv
 ../Memory.sv
 ../Processor.sv

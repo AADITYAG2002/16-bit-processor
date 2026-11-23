@@ -58,8 +58,8 @@ module Alu #(
         end
     end
 
-    always @(negedge clk) begin
-        ALU_output <= result[DATA_WIDTH-1 : 0];
+    always @(posedge clk) begin
+        ALU_output <= result;
     end
 
 endmodule

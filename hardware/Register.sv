@@ -43,6 +43,10 @@ module Register #(
 );
 
     register_file_t register_file;
+    logic [DATA_WIDTH - 1 : 0] r14_sp;
+    logic [DATA_WIDTH - 1 : 0] r15_pc;
+    assign r14_sp = register_file.reg_list.R14_SP;
+    assign r15_pc = register_file.reg_list.R15_PC;
 
     always @(negedge clk) begin
         // Reset
@@ -55,7 +59,8 @@ module Register #(
         end
 
         // Write to Program Counter
-        if (!Halt && !write) register_file[DATA_WIDTH*(`R15_PC_REG-1)+:DATA_WIDTH] <= Next_PC;
+        if (!Halt && !write && reset_n)
+            register_file[DATA_WIDTH*(`R15_PC_REG-1)+:DATA_WIDTH] <= Next_PC;
     end
 
     // Read Register
