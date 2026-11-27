@@ -8,8 +8,8 @@
 - 16-bit memory mapped IO port
 
 ## Internal Design
-- General Purpose Registers : A, B, C, D, E
-- System Registers          : PC, SP, IR, MDR
+- General Purpose Registers : R0_NULL, R1_Acc, R2-R13, R14_SP, R15_PC
+- System Registers          : CIR, IR, MDR, MAR
 - System Flags              : O, C, Z
 
 
